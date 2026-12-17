@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Find Flatmates in Indore — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="fb-section-title h3 mb-1">Find a Flatmate or Post Your Requirement</h1>
+      <p class="text-fb-muted small mb-0">Two-way marketplace: find someone to share your flat, or discover available rooms with compatible flatmates.</p>
+    </div>
+    <a href="{% url 'flatmates:create' %}" class="btn btn-fb-primary"><i class="bi bi-plus-circle me-2"></i>Post a Requirement</a>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item">
+      <a class="nav-link {% if tab == 'browse' %}active bg-primary{% else %}bg-white border text-dark{% endif %}" style="{% if tab == 'browse' %}background-color:var(--fb-purple)!important;{% endif %}" href="{% url 'flatmates:list' %}?tab=browse">Browse Requests</a>
+    </li>
+    {% if user.is_authenticated %}
+      <li class="nav-item">
+        <a class="nav-link {% if tab == 'my' %}active{% else %}bg-white border text-dark{% endif %}" style="{% if tab == 'my' %}background-color:var(--fb-purple)!important;{% endif %}" href="{% url 'flatmates:list' %}?tab=my">My Requests</a>
+      </li>
+    {% endif %}
+  </ul>
+
+  <!-- Filters Bar -->
+  <form method="get" class="fb-card-static p-3 mb-4">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="row g-2">
+      <div class="col-md-3">
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Search title, locality...">
+      </div>
+      <div class="col-md-2">
+        <select name="request_type" class="form-select form-select-sm">
+          <option value="">All Post Types</option>
+          <option value="NEED_ROOMMATE" {% if filters.request_type == 'NEED_ROOMMATE' %}selected{% endif %}>Need a Roommate</option>
+          <option value="NEED_ROOM" {% if filters.request_type == 'NEED_ROOM' %}selected{% endif %}>Need a Room</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="occupation" class="form-select form-select-sm">
+          <option value="">Any Occupation</option>
+          <option value="student" {% if filters.occupation == 'student' %}selected{% endif %}>Student</option>
+          <option value="working_professional" {% if filters.occupation == 'working_professional' %}selected{% endif %}>Working Professional</option>
+          <option value="family" {% if filters.occupation == 'family' %}selected{% endif %}>Family</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="number" name="max_budget" value="{{ filters.max_budget }}" class="form-control form-control-sm" placeholder="Max Budget (₹)">
+      </div>
+      <div class="col-md-2">
+        <select name="sort" class="form-select form-select-sm">
+          <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest</option>
+          <option value="budget_low" {% if filters.sort == 'budget_low' %}selected{% endif %}>Budget: Low to High</option>
+          <option value="budget_high" {% if filters.sort == 'budget_high' %}selected{% endif %}>Budget: High to Low</option>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-fb-primary btn-sm w-100">Go</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for fm in listings %}
+      <div class="col-md-6 col-lg-4">
+        {% include 'components/flatmate_card.html' with fm=fm saved_ids=saved_ids %}
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="fb-card-static p-5 text-center">
+          <i class="bi bi-people fs-1 text-fb-muted"></i>
+          <h5 class="mt-3 fw-bold">No flatmate requests found</h5>
+          <p class="text-fb-muted small">Be the first to publish your requirement!</p>
+          <a href="{% url 'flatmates:create' %}" class="btn btn-fb-primary btn-sm">Post a Requirement</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

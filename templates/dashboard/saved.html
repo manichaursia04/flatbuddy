@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Saved Listings — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include 'components/dashboard_sidebar.html' %}</div>
+    <div class="col-lg-9">
+      <h2 class="fb-section-title h4 mb-3">Saved Properties</h2>
+      <div class="row g-3 mb-4">
+        {% for fav in saved_properties %}
+          <div class="col-md-6 col-xl-4">
+            <div class="fb-card p-3">
+              <h6 class="fw-bold mb-1">{{ fav.property.title }}</h6>
+              <div class="small text-fb-muted mb-2">{{ fav.property.locality }} · ₹{{ fav.property.monthly_rent }}/mo</div>
+              <div class="d-flex gap-2">
+                <a href="{% url 'properties:detail' fav.property.pk %}" class="btn btn-fb-outline btn-sm flex-grow-1">View</a>
+                <a href="{% url 'interactions:toggle_favorite' 'property' fav.property.pk %}" class="btn btn-outline-danger btn-sm">Remove</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12"><p class="text-fb-muted small">No saved properties yet.</p></div>
+        {% endfor %}
+      </div>
+
+      <h2 class="fb-section-title h4 mb-3">Saved Flatmate Requirements</h2>
+      <div class="row g-3">
+        {% for fav in saved_flatmates %}
+          <div class="col-md-6">
+            <div class="fb-card p-3">
+              <h6 class="fw-bold mb-1">{{ fav.flatmate_listing.title }}</h6>
+              <div class="small text-fb-muted mb-2">{{ fav.flatmate_listing.locality }} · by {{ fav.flatmate_listing.user.display_name }}</div>
+              <div class="d-flex gap-2">
+                <a href="{% url 'flatmates:detail' fav.flatmate_listing.pk %}" class="btn btn-fb-outline btn-sm flex-grow-1">View</a>
+                <a href="{% url 'interactions:toggle_favorite' 'flatmate' fav.flatmate_listing.pk %}" class="btn btn-outline-danger btn-sm">Remove</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12"><p class="text-fb-muted small">No saved flatmate requests yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Listing Views & Insights — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include 'components/dashboard_sidebar.html' %}</div>
+    <div class="col-lg-9">
+      <h2 class="fb-section-title h4 mb-1">Listing Views & Insights</h2>
+      <p class="text-fb-muted small mb-4">Clear numerical statistics — 30-minute deduplicated views, excluding your own visits.</p>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4"><div class="fb-stat-card"><div class="fs-3 fw-bold text-fb-navy">{{ total_views }}</div><div class="small text-fb-muted">Total Views</div></div></div>
+        <div class="col-6 col-md-4"><div class="fb-stat-card"><div class="fs-3 fw-bold text-fb-purple">{{ views_today }}</div><div class="small text-fb-muted">Views Today</div></div></div>
+        <div class="col-6 col-md-4"><div class="fb-stat-card"><div class="fs-3 fw-bold text-fb-navy">{{ views_7d }}</div><div class="small text-fb-muted">Views (Last 7 Days)</div></div></div>
+        <div class="col-6 col-md-6"><div class="fb-stat-card"><div class="fs-3 fw-bold text-fb-navy">{{ total_enquiries }}</div><div class="small text-fb-muted">Total Enquiries</div></div></div>
+        <div class="col-6 col-md-6"><div class="fb-stat-card"><div class="fs-3 fw-bold text-fb-navy">{{ total_saves }}</div><div class="small text-fb-muted">Total Saves</div></div></div>
+      </div>
+
+      <div class="fb-card-static p-4 mb-4">
+        <h6 class="fw-bold mb-3">Top Properties by Views</h6>
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr class="small text-fb-muted"><th>#</th><th>Property</th><th>Locality</th><th class="text-end">Views</th></tr></thead>
+          <tbody>
+            {% for p in top_properties %}
+              <tr><td>{{ forloop.counter }}</td><td class="fw-semibold">{{ p.title }}</td><td class="small text-fb-muted">{{ p.locality }}</td><td class="text-end fw-bold text-fb-purple">{{ p.num_views }}</td></tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-fb-muted small text-center py-3">No properties yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fb-card-static p-4">
+        <h6 class="fw-bold mb-3">Top Flatmate Requests by Views</h6>
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr class="small text-fb-muted"><th>#</th><th>Requirement</th><th>Locality</th><th class="text-end">Views</th></tr></thead>
+          <tbody>
+            {% for fm in top_flatmates %}
+              <tr><td>{{ forloop.counter }}</td><td class="fw-semibold">{{ fm.title }}</td><td class="small text-fb-muted">{{ fm.locality }}</td><td class="text-end fw-bold text-fb-purple">{{ fm.num_views }}</td></tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-fb-muted small text-center py-3">No flatmate requests yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

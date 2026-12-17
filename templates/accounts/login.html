@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Login — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="fb-card-static p-4 p-md-5 mx-auto" style="max-width: 460px;">
+    <h2 class="fb-section-title h3 mb-1">Welcome Back</h2>
+    <p class="text-fb-muted small mb-4">Log in to manage your listings, flatmate requests, and chats.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.errors %}
+        <div class="alert alert-danger small">Invalid username or password. Please try again.</div>
+      {% endif %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold small">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold small">Password</label>
+        {{ form.password }}
+      </div>
+      <div class="d-flex justify-content-end mb-3">
+        <a href="{% url 'accounts:password_reset' %}" class="small text-fb-purple text-decoration-none">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-fb-primary w-100">Login</button>
+    </form>
+    <p class="text-center small text-fb-muted mt-4 mb-0">
+      New to FlatBuddy? <a href="{% url 'accounts:register' %}" class="text-fb-purple fw-semibold text-decoration-none">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

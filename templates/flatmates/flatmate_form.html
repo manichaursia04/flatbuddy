@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_edit %}Edit Requirement{% else %}Post a Flatmate Requirement{% endif %} — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="fb-card-static p-4 p-md-5 mx-auto" style="max-width: 820px;">
+    <h1 class="fb-section-title h3 mb-1">{% if is_edit %}Edit Requirement{% else %}Post Your Flatmate Requirement{% endif %}</h1>
+    <p class="text-fb-muted small mb-4">Choose whether you have a room available or are looking for a room/flatmate.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-4 p-3 rounded-3 bg-fb-light-purple">
+        <label class="form-label fw-bold small d-block mb-2">What do you need?</label>
+        {% for radio in form.request_type %}
+          <div class="form-check form-check-inline me-4">
+            {{ radio.tag }}
+            <label class="form-check-label fw-semibold" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label fw-semibold small">Post Title</label>{{ form.title }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold small">City</label>{{ form.city }}</div>
+        <div class="col-md-6"><label class="form-label fw-semibold small">Locality</label>{{ form.locality }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold small">Min Budget / Share (₹)</label>{{ form.budget_min }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold small">Max Budget / Share (₹)</label>{{ form.budget_max }}</div>
+        <div class="col-md-4"><label class="form-label fw-semibold small">Available From</label>{{ form.available_from }}</div>
+        <div class="col-12"><label class="form-label fw-semibold small">Description</label>{{ form.description }}</div>
+      </div>
+
+      <!-- Dynamic Room-Offer Fields (Hidden when NEED_ROOM is selected) -->
+      <div id="roomOfferFields" class="mt-4 pt-3 border-top">
+        <h6 class="fw-bold text-fb-navy mb-3">Room / Flat Details (Since you have a space)</h6>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label fw-semibold small">Property Type</label>{{ form.property_type }}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold small">Total Flat Rent (₹)</label>{{ form.total_rent }}</div>
+          <div class="col-md-2"><label class="form-label fw-semibold small">Bedrooms</label>{{ form.bedrooms }}</div>
+          <div class="col-md-2"><label class="form-label fw-semibold small">Spaces</label>{{ form.available_spaces }}</div>
+          <div class="col-12"><label class="form-label fw-semibold small">Room Photo (Optional)</label>{{ form.photo }}</div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top">
+        <h6 class="fw-bold text-fb-navy mb-3">Flatmate Preferences</h6>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label fw-semibold small">Gender Preference</label>{{ pref_form.gender_pref }}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold small">Occupation Preference</label>{{ pref_form.occupation_pref }}</div>
+          <div class="col-md-4"><label class="form-label fw-semibold small">Food Preference</label>{{ pref_form.food_pref }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold small">Smoking</label>{{ pref_form.smoking_pref }}</div>
+          <div class="col-md-6"><label class="form-label fw-semibold small">Pets</label>{{ pref_form.pet_pref }}</div>
+          <div class="col-12"><label class="form-label fw-semibold small">Lifestyle Tags (comma-separated)</label>{{ pref_form.lifestyle_tags }}</div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-fb-primary px-4">{% if is_edit %}Update Requirement{% else %}Publish Requirement{% endif %}</button>
+        <a href="{% url 'flatmates:list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

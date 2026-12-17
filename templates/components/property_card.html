@@ -1,0 +1,33 @@
+{% load humanize %}
+<div class="fb-card h-100 d-flex flex-column">
+  <div class="fb-prop-img-wrap">
+    {% if prop.primary_image %}
+      <img src="{{ prop.primary_image }}" alt="{{ prop.title }}">
+    {% else %}
+      <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-fb-purple">
+        <i class="bi bi-building fs-1 opacity-50"></i>
+        <span class="small fw-semibold opacity-75 mt-1">{{ prop.bhk_label }} · {{ prop.locality }}</span>
+      </div>
+    {% endif %}
+    <span class="position-absolute top-0 start-0 m-2 badge bg-dark bg-opacity-75">{{ prop.get_category_display }}</span>
+    <a href="{% url 'interactions:toggle_favorite' 'property' prop.pk %}" class="fb-fav-btn {% if prop.pk in saved_ids %}saved{% endif %}" title="Save Listing">
+      <i class="bi {% if prop.pk in saved_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+    </a>
+  </div>
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <div class="d-flex justify-content-between align-items-baseline mb-1">
+      <div class="fw-bold fs-5 text-fb-navy">₹{{ prop.monthly_rent|intcomma }}<span class="small fw-normal text-fb-muted"> /mo</span></div>
+      <span class="small text-fb-muted"><i class="bi bi-eye me-1"></i>{{ prop.view_count }}</span>
+    </div>
+    <h6 class="fw-bold mb-1 text-truncate">{{ prop.title }}</h6>
+    <div class="small text-fb-muted mb-2"><i class="bi bi-geo-alt text-fb-purple me-1"></i>{{ prop.locality }}, {{ prop.city }}</div>
+    <div class="d-flex flex-wrap gap-1 mb-3">
+      <span class="fb-tag">{{ prop.get_furnishing_display }}</span>
+      <span class="fb-tag">{{ prop.bhk_label }}</span>
+      <span class="fb-tag">{{ prop.bathrooms }} Bath</span>
+    </div>
+    <div class="mt-auto">
+      <a href="{% url 'properties:detail' prop.pk %}" class="btn btn-fb-outline btn-sm w-100">View Details</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_edit %}Edit Property{% else %}List Property{% endif %} — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="fb-card-static p-4 p-md-5 mx-auto" style="max-width: 820px;">
+    <h1 class="fb-section-title h3 mb-1">{% if is_edit %}Edit Property{% else %}List Your Property{% endif %}</h1>
+    <p class="text-fb-muted small mb-4">Your exact street address is kept private and never shown publicly.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-md-{% if field.name in 'title,description,amenities,private_address' %}12{% else %}6{% endif %}">
+            <label class="form-label fw-semibold small">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="col-12">
+          <label class="form-label fw-semibold small">Upload Property Photos (up to 10)</label>
+          <input type="file" name="images" multiple accept="image/*" class="form-control">
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-fb-primary px-4">{% if is_edit %}Save Changes{% else %}Publish Listing{% endif %}</button>
+        <a href="{% url 'dashboard:my_listings' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

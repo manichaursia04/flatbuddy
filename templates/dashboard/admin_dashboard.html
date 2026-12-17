@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="fb-section-title h3 mb-0">FlatBuddy Admin Dashboard</h1>
+      <p class="text-fb-muted small mb-0">Platform moderation, verification, and numerical statistics (no graphs).</p>
+    </div>
+    <a href="/admin/" class="btn btn-fb-outline btn-sm">Open Django Admin</a>
+  </div>
+
+  <!-- Numerical Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2"><div class="fb-stat-card text-center"><div class="fs-4 fw-bold text-fb-navy">{{ stats.users }}</div><div class="small text-fb-muted">Users</div></div></div>
+    <div class="col-6 col-md-2"><div class="fb-stat-card text-center"><div class="fs-4 fw-bold text-fb-navy">{{ stats.properties }}</div><div class="small text-fb-muted">Properties</div></div></div>
+    <div class="col-6 col-md-2"><div class="fb-stat-card text-center"><div class="fs-4 fw-bold text-fb-navy">{{ stats.flatmates }}</div><div class="small text-fb-muted">Flatmate Posts</div></div></div>
+    <div class="col-6 col-md-2"><div class="fb-stat-card text-center"><div class="fs-4 fw-bold text-fb-purple">{{ stats.views }}</div><div class="small text-fb-muted">Total Views</div></div></div>
+    <div class="col-6 col-md-2"><div class="fb-stat-card text-center"><div class="fs-4 fw-bold text-danger">{{ stats.reports }}</div><div class="small text-fb-muted">Open Reports</div></div></div>
+    <div class="col-6 col-md-2"><div class="fb-stat-card text-center"><div class="fs-4 fw-bold text-warning">{{ stats.pending }}</div><div class="small text-fb-muted">Pending</div></div></div>
+  </div>
+
+  <!-- Users Moderation -->
+  <div class="fb-card-static p-4 mb-4 table-responsive">
+    <h5 class="fw-bold mb-3">Users & Verification</h5>
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr class="small text-fb-muted"><th>User</th><th>Email</th><th>Verified</th><th>Active</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users_list %}
+          <tr>
+            <td class="fw-semibold">{{ u.display_name }} (@{{ u.username }})</td>
+            <td class="small">{{ u.email }}</td>
+            <td>{% if u.is_verified %}<span class="badge bg-success">Verified</span>{% else %}<span class="badge bg-light text-dark border">Unverified</span>{% endif %}</td>
+            <td>{% if u.is_active %}<span class="badge bg-primary">Active</span>{% else %}<span class="badge bg-danger">Suspended</span>{% endif %}</td>
+            <td class="d-flex gap-1">
+              <form method="post" action="{% url 'dashboard:admin_action' 'toggle_user_verify' u.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Toggle Verify</button></form>
+              {% if not u.is_superuser %}
+                <form method="post" action="{% url 'dashboard:admin_action' 'toggle_user_active' u.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">{% if u.is_active %}Suspend{% else %}Activate{% endif %}</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Properties Moderation -->
+  <div class="fb-card-static p-4 mb-4 table-responsive">
+    <h5 class="fw-bold mb-3">Property Listings Moderation</h5>
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr class="small text-fb-muted"><th>Title</th><th>Owner</th><th>Locality</th><th>Approved</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for p in properties_list %}
+          <tr>
+            <td class="fw-semibold">{{ p.title }}</td>
+            <td class="small">{{ p.owner.username }}</td>
+            <td class="small">{{ p.locality }}</td>
+            <td>{% if p.is_approved %}<span class="badge bg-success">Approved</span>{% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}</td>
+            <td class="d-flex gap-1">
+              <form method="post" action="{% url 'dashboard:admin_action' 'toggle_property_approve' p.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Toggle Approve</button></form>
+              <form method="post" action="{% url 'dashboard:admin_action' 'delete_property' p.pk %}" onsubmit="return confirm('Remove listing?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Remove</button></form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Reports Queue -->
+  <div class="fb-card-static p-4 table-responsive">
+    <h5 class="fw-bold mb-3">User & Listing Reports</h5>
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr class="small text-fb-muted"><th>Reporter</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for r in reports_list %}
+          <tr>
+            <td>{{ r.reporter.username }}</td>
+            <td>{{ r.reason }}</td>
+            <td><span class="badge bg-secondary">{{ r.status }}</span></td>
+            <td>
+              {% if r.status != 'resolved' %}
+                <form method="post" action="{% url 'dashboard:admin_action' 'resolve_report' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Resolve</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center text-fb-muted small py-3">No reports filed.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

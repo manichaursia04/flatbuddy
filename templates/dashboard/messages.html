@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Messages — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3 d-none d-lg-block">{% include 'components/dashboard_sidebar.html' %}</div>
+    <div class="col-lg-9">
+      <div class="fb-chat-container row g-0">
+        <!-- Left Panel: Conversations -->
+        <div class="col-md-4 border-end d-flex flex-column h-100">
+          <div class="p-3 border-bottom">
+            <form method="get"><input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" placeholder="Search conversations..."></form>
+          </div>
+          <div class="overflow-auto flex-grow-1">
+            {% for item in conv_list %}
+              <a href="?c={{ item.conv.pk }}" class="d-flex align-items-center gap-2 p-3 border-bottom text-decoration-none text-dark {% if active_conv and active_conv.pk == item.conv.pk %}bg-fb-light-purple{% endif %}">
+                <div class="rounded-circle bg-fb-light-purple text-fb-purple fw-bold d-flex align-items-center justify-content-center" style="width:40px;height:40px;flex-shrink:0;">
+                  {{ item.other.display_name|slice:":1"|upper }}
+                </div>
+                <div class="overflow-hidden flex-grow-1">
+                  <div class="d-flex justify-content-between">
+                    <span class="fw-bold small text-truncate">{{ item.other.display_name }}</span>
+                    {% if item.unread %}<span class="badge bg-danger rounded-pill">{{ item.unread }}</span>{% endif %}
+                  </div>
+                  <div class="small text-fb-muted text-truncate">{% if item.last %}{{ item.last.text|default:"[Image]" }}{% else %}Start chatting...{% endif %}</div>
+                </div>
+              </a>
+            {% empty %}
+              <div class="p-4 text-center text-fb-muted small">No conversations yet. Start a chat from any property or flatmate post!</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Right Panel: Active Chat -->
+        <div class="col-md-8 d-flex flex-column h-100">
+          {% if active_conv and active_other %}
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
+              <div>
+                <div class="fw-bold">{{ active_other.display_name }}</div>
+                <div class="small {% if active_other.is_online %}text-success{% else %}text-fb-muted{% endif %}">
+                  ● {% if active_other.is_online %}Online{% else %}Offline{% endif %}
+                  <span id="typingIndicator" class="ms-2 text-fb-purple fst-italic"></span>
+                </div>
+              </div>
+              <form method="post" action="{% url 'interactions:block_user' active_other.pk %}" onsubmit="return confirm('Block this user?');">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger">Block</button>
+              </form>
+            </div>
+
+            <div id="chatMessages" class="fb-chat-messages">
+              {% for m in chat_messages %}
+                <div class="d-flex mb-2 {% if m.sender == user %}justify-content-end{% else %}justify-content-start{% endif %}">
+                  <div class="{% if m.sender == user %}fb-bubble-me{% else %}fb-bubble-other{% endif %} small">
+                    {% if m.image %}<img src="{{ m.image.url }}" class="img-fluid rounded mb-1" style="max-height:180px;"><br>{% endif %}
+                    {{ m.text }}
+                    <div class="text-end mt-1" style="font-size:0.68rem;opacity:0.75;">{{ m.created_at|date:"h:i A" }}</div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <form id="chatForm" method="post" action="{% url 'chat:send_http' active_conv.pk %}" enctype="multipart/form-data" class="p-3 border-top bg-white d-flex gap-2 align-items-center">
+              {% csrf_token %}
+              <label class="btn btn-sm btn-outline-secondary mb-0" title="Attach image">
+                <i class="bi bi-image"></i>
+                <input type="file" name="image" accept="image/*" class="d-none">
+              </label>
+              <input id="chatInput" type="text" name="text" class="form-control form-control-sm" placeholder="Type a message..." autocomplete="off">
+              <button type="submit" class="btn btn-fb-primary btn-sm px-3"><i class="bi bi-send-fill"></i></button>
+            </form>
+          {% else %}
+            <div class="h-100 d-flex flex-column align-items-center justify-content-center text-fb-muted p-4">
+              <i class="bi bi-chat-square-dots display-4 mb-2"></i>
+              <p class="small">Select a conversation to start messaging.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if active_conv %}
+<script>
+  const convId = "{{ active_conv.pk }}";
+  const currentUserId = {{ user.pk }};
+  const chatBox = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+  const chatForm = document.getElementById('chatForm');
+  const typingEl = document.getElementById('typingIndicator');
+  if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+
+  const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  let socket = null;
+  try {
+    socket = new WebSocket(`${wsScheme}://${window.location.host}/ws/chat/${convId}/`);
+    socket.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (data.type === 'typing') {
+        typingEl.textContent = `${data.sender_name} is typing...`;
+        setTimeout(() => typingEl.textContent = '', 2000);
+        return;
+      }
+      if (data.type === 'message') {
+        const isMe = data.sender_id === currentUserId;
+        const wrap = document.createElement('div');
+        wrap.className = `d-flex mb-2 ${isMe ? 'justify-content-end' : 'justify-content-start'}`;
+        wrap.innerHTML = `<div class="${isMe ? 'fb-bubble-me' : 'fb-bubble-other'} small">${data.message}<div class="text-end mt-1" style="font-size:0.68rem;opacity:0.75;">${data.timestamp}</div></div>`;
+        chatBox.appendChild(wrap);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    };
+    chatInput.addEventListener('input', () => {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type: 'typing' }));
+      }
+    });
+    chatForm.addEventListener('submit', (e) => {
+      const fileInput = chatForm.querySelector('input[type="file"]');
+      if (socket && socket.readyState === WebSocket.OPEN && (!fileInput || !fileInput.files.length)) {
+        e.preventDefault();
+        const msg = chatInput.value.trim();
+        if (msg) {
+          socket.send(JSON.stringify({ type: 'message', message: msg }));
+          chatInput.value = '';
+        }
+      }
+    });
+  } catch (err) {}
+</script>
+{% endif %}
+{% endblock %}

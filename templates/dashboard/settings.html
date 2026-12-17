@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Settings — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include 'components/dashboard_sidebar.html' %}</div>
+    <div class="col-lg-9">
+      <div class="fb-card-static p-4">
+        <h2 class="fb-section-title h4 mb-3">Privacy & Notification Settings</h2>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-check form-switch mb-3">{{ form.notify_on_save }} <label class="form-check-label">Notify me when someone saves my listing</label></div>
+          <div class="form-check form-switch mb-3">{{ form.notify_on_message }} <label class="form-check-label">Notify me on new chat messages</label></div>
+          <div class="form-check form-switch mb-4">{{ form.show_phone_publicly }} <label class="form-check-label">Allow verified users to see my phone number</label></div>
+          <button type="submit" class="btn btn-fb-primary">Save Settings</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

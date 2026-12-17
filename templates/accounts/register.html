@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Register — FlatBuddy{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="fb-card-static p-4 p-md-5 mx-auto" style="max-width: 540px;">
+    <h2 class="fb-section-title h3 mb-1">Create Your FlatBuddy Account</h2>
+    <p class="text-fb-muted small mb-4">One account to find flats, find flatmates, or list your property.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-fb-primary w-100 mt-2">Create Account</button>
+    </form>
+    <p class="text-center small text-fb-muted mt-4 mb-0">
+      Already have an account? <a href="{% url 'accounts:login' %}" class="text-fb-purple fw-semibold text-decoration-none">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
