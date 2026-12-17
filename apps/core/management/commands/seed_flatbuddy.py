@@ -132,7 +132,7 @@ class Command(BaseCommand):
                 link="/find-flats/",
             )
 
-            conv = Conversation.objects.create(property=created_props[0])
+            conv = Conversation.objects.create()
             conv.participants.add(users['mani'], users['rohit'])
             Message.objects.create(conversation=conv, sender=users['mani'], text="Hi! Is the 2 BHK in Vijay Nagar still available?")
             Message.objects.create(conversation=conv, sender=users['rohit'], text="Yes, it's available. Would you like to schedule a visit?")
